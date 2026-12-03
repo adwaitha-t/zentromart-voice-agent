@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZentroMart Support Console</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <button id="menuBtn" class="menu-btn" aria-label="Open menu">&#9776;</button>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><span class="logo">Z</span> ZentroMart<small>Support Console</small></div>
+    <nav>
+      <a href="#dashboard" data-page="dashboard">Dashboard</a>
+      <a href="#orders" data-page="orders">Order Lookup</a>
+      <a href="#tickets" data-page="tickets">Support Tickets</a>
+      <a href="#chat" data-page="chat">AI Chatbot</a>
+      <a href="#voice" data-page="voice">Voice Support</a>
+    </nav>
+    <div class="api-state" id="apiState">Checking server&hellip;</div>
+  </aside>
+
+  <main>
+    <div id="toast" class="toast" role="status"></div>
+
+    <!-- DASHBOARD -->
+    <section class="page" id="page-dashboard">
+      <h1>Dashboard</h1>
+      <div class="cards">
+        <div class="card stat"><span>Total orders</span><b id="statOrders">–</b></div>
+        <div class="card stat"><span>Total customers</span><b id="statCustomers">–</b></div>
+        <div class="card stat"><span>Support tickets</span><b id="statTickets">–</b></div>
+        <div class="card stat accent"><span>Open tickets</span><b id="statOpen">–</b></div>
+      </div>
+      <div class="card">
+        <h2>Tickets by status</h2>
+        <div id="statusBars" class="bars"></div>
+      </div>
+      <div class="card">
+        <div class="row-between"><h2>Latest tickets</h2><a href="#tickets">View all</a></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Ticket</th><th>Order</th><th>Issue</th><th>Status</th></tr></thead>
+          <tbody id="recentTickets"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- ORDERS -->
+    <section class="page" id="page-orders" hidden>
+      <h1>Order Lookup</h1>
+      <div class="card narrow">
+        <form id="orderForm" autocomplete="off" novalidate>
+          <div id="orderStep1">
+            <label for="orderId">Order ID</label>
+            <div class="search-row">
+              <input id="orderId" inputmode="numeric" placeholder="e.g. 69520867" maxlength="9" required>
+              <button class="btn" type="submit">Search</button>
+            </div>
+          </div>
+          <div id="orderStep2" hidden>
+            <p class="notice">Customer verification required. Details for order <b id="orderIdShown"></b> are shown only after the customer confirms ONE of the following.</p>
+            <div class="radio-row">
+              <label><input type="radio" name="vmethod" value="phone_last4" checked> Last 4 digits of registered phone</label>
+              <label><input type="radio" name="vmethod" value="pincode"> Delivery pincode</label>
+            </div>
+            <div class="search-row">
+              <input id="verifyValue" inputmode="numeric" maxlength="6" placeholder="Enter value" required>
+              <button class="btn" type="submit">Verify &amp; show order</button>
+              <button class="btn ghost" type="button" id="orderBack">Back</button>
+            </div>
+          </div>
+        </form>
+        <p class="error" id="orderError" role="alert"></p>
+      </div>
+      <div id="orderResult" hidden></div>
+    </section>
+
+    <!-- TICKETS -->
+    <section class="page" id="page-tickets" hidden>
+      <h1>Support Tickets</h1>
+      <div class="card">
+        <h2>Create a ticket</h2>
+        <form id="ticketForm" class="grid-form">
+          <div><label for="tCustomer">Customer ID</label><input id="tCustomer" placeholder="C100124" maxlength="16" required></div>
+          <div><label for="tOrder">Order ID (optional)</label><input id="tOrder" inputmode="numeric" maxlength="9" placeholder="8 digits"></div>
+          <div><label for="tPriority">Priority</label>
+            <select id="tPriority"><option>low</option><option selected>medium</option><option>high</option></select></div>
+          <div class="full"><label for="tIssue">Issue (at least 10 characters)</label>
+            <textarea id="tIssue" rows="3" minlength="10" maxlength="2000" required></textarea></div>
+          <div class="full"><button class="btn" type="submit">Create ticket</button> <span class="error" id="ticketError" role="alert"></span></div>
+        </form>
+      </div>
+      <div class="card">
+        <form id="ticketSearch" class="search-row">
+          <input id="tQuery" placeholder="Search by ticket ID or order ID" maxlength="50">
+          <select id="tStatusFilter">
+            <option value="">All statuses</option><option value="open">Open</option>
+            <option value="in_progress">In progress</option><option value="resolved">Resolved</option>
+            <option value="closed">Closed</option>
+          </select>
+          <button class="btn" type="submit">Search</button>
+          <button class="btn ghost" type="button" id="tClear">Clear</button>
+        </form>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Ticket</th><th>Customer</th><th>Order</th><th>Issue</th><th>Priority</th><th>Created</th><th>Status</th></tr></thead>
+          <tbody id="ticketRows"></tbody>
+        </table></div>
+        <p class="muted" id="ticketCount"></p>
+      </div>
+    </section>
+
+    <!-- CHAT -->
+    <section class="page" id="page-chat" hidden>
+      <h1>AI Chatbot</h1>
+      <div class="card chat-card">
+        <div class="chat-log" id="chatLog" aria-live="polite"></div>
+        <form id="chatForm" class="search-row">
+          <input id="chatInput" placeholder="Ask about refunds, returns, delivery, warranty&hellip;" maxlength="1000" required autocomplete="off">
+          <button class="btn" type="submit">Send</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- VOICE -->
+    <section class="page" id="page-voice" hidden>
+      <h1>Voice Support</h1>
+      <div class="card narrow center">
+        <p class="notice" id="voiceNotice"></p>
+        <button id="micBtn" class="mic" aria-label="Start recording">&#127908;</button>
+        <p id="voiceState" class="muted">Press the microphone and ask your question (max 15 seconds).</p>
+        <div class="chat-log" id="voiceLog"></div>
+      </div>
+    </section>
+  </main>
+  <script src="js/app.js"></script>
+</body>
+</html>

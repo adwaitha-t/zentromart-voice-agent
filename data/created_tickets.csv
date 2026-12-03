@@ -1,0 +1,3 @@
+ticket_id,customer_id,order_id,issue,priority,status,created_at
+ZT-A5163219,C100003,50995711,My refund has not arrived within the expected time.,medium,open,2026-10-27T18:28:36
+ZT-0106DE96,c one zero zero zero zero,c one zero zero zero zero three,there is a damage in the product,medium,open,2026-10-27T21:17:05
