@@ -1,0 +1,65 @@
+{
+  "input_file": "voice_input.wav",
+  "transcript": "what is the refund policy",
+  "answer_status": "answered",
+  "evidence": [
+    {
+      "source": "00_about_this_knowledge_base.md",
+      "section_id": "No section ID",
+      "section_title": "",
+      "text": "--- doc_id: KB-00 title: About this knowledge base doc_type: meta audience: agent language: en version: 1.2 effective_from: 2026-08-01 status: current --- # About this knowledge base ## [KB-00.1] Which document wins When two documents disagree, follow this order of precedence: 1. **Policy documents** (doc_type: policy) with status `current`. 2. **Agent guides** (doc_type: agent_guide). 3. **Help articles** (doc_type: help). 4. **FAQs** (doc_type: faq). 5. **Marketing pages** (doc_type: marketing). These describe benefits in general terms and never override a policy. Documents marked `status: superseded` are kept for reference only. They apply only to the cases their successor document says they still cover. ## [KB-00.2] Today's date All records in this dataset are frozen on **20 October 2026**. Treat this date as \"today\" when you calculate deadlines, delays and refund timelines. ## [KB-00.3] Business days A business day is Monday to Saturday, excluding the warehouse holidays below. Refund and logistics timelines are counted in business days. Return windows are counted in calendar days. | Date | Holiday | | --- | --- | | 2026-08-15 | Independence Day | | 2026-10-02 | Gandhi",
+      "score": 7.203,
+      "matched_terms": [
+        "policy",
+        "refund"
+      ],
+      "query_coverage": 1.0
+    },
+    {
+      "source": "pol_returns_v4.md",
+      "section_id": "RET-7",
+      "section_title": "After pickup",
+      "text": "## [RET-7] After pickup Returned items go through a quality check (QC) at the warehouse. The refund is initiated within 2 business days of pickup once the item passes QC. For ZentroMart Plus members, the refund is initiated at the time of pickup. Refund timelines after initiation are in the Refunds policy.",
+      "score": 5.7603,
+      "matched_terms": [
+        "policy",
+        "refund"
+      ],
+      "query_coverage": 1.0
+    },
+    {
+      "source": "pol_returns_v3_superseded.md",
+      "section_id": "No section ID",
+      "section_title": "",
+      "text": "--- doc_id: POL-RET-v3 title: Returns policy (version 3) doc_type: policy audience: customer language: en version: 3.0 effective_from: 2026-03-01 status: superseded superseded_by: POL-RET --- # Returns policy (version 3) > This version was replaced by version 4 on 1 August 2026. It still applies only to electronics delivered before 1 August 2026. ## [RETv3-2] Return windows by category | Category | Return window | | --- | --- | | Electronics and accessories | 10 days | | Clothing, footwear and bags | 15 days | | Home, kitchen and furniture | 10 days | | Beauty and personal care (unopened) | 7 days | | Books and stationery | 10 days | | Grocery, innerwear, gift cards | Not returnable | ## [RETv3-6] Reverse pickup Reverse pickup is free for all returns.",
+      "score": 4.1518,
+      "matched_terms": [
+        "policy"
+      ],
+      "query_coverage": 0.5
+    },
+    {
+      "source": "pol_refunds.md",
+      "section_id": "REF-6",
+      "section_title": "Refund reference number",
+      "text": "## [REF-6] Refund reference number Every initiated refund has a refund reference number (RRN) that the customer's bank can trace. Share it when a customer says the money has not arrived.",
+      "score": 3.782,
+      "matched_terms": [
+        "refund"
+      ],
+      "query_coverage": 0.5
+    },
+    {
+      "source": "agent_identity_verification.md",
+      "section_id": "IDV-1",
+      "section_title": "When verification is needed",
+      "text": "## [IDV-1] When verification is needed Before sharing anything about a specific order (status, items, address, amounts, refund details), verify the customer. General policy questions need no verification.",
+      "score": 3.7805,
+      "matched_terms": [
+        "policy",
+        "refund"
+      ],
+      "query_coverage": 1.0
+    }
+  ]
+}
