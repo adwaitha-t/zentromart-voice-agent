@@ -1,122 +1,178 @@
-# Capstone practice dataset: ZentroMart customer support
+# 🛒 ZentroMart – AI-Powered Voice Customer Support Agent
 
-Everything here is synthetic. ZentroMart is a fictional Indian online store. No real customers, orders, phone numbers or recordings were used. Phone numbers use an unallocated prefix (+91 5…) and every email is on example.com.
+An AI-powered voice customer support system designed to automate customer interactions, resolve order-related queries, retrieve information from company policies, and generate support tickets through conversational voice interactions.
 
-**Today's date for this dataset is 20 October 2026.** Use it for every deadline and delay calculation, not your computer's clock.
+## 📌 Project Overview
 
-## What you're building with it
+ZentroMart is an intelligent voice-based customer support agent built to improve the e-commerce customer experience by reducing manual support operations.
 
-A support agent for ZentroMart that answers customers who write in by chat, email or support ticket. In Step 4 you add voice as a feature: customers can send a voice message, which your agent transcribes with Gnani STT over WebSocket, and your agent can reply with audio streamed from Gnani TTS. No prerecorded audio files are supplied. Record your own voice to test Gnani STT/TTS.
+The system integrates speech-to-text (STT), text-to-speech (TTS), and Retrieval-Augmented Generation (RAG) to enable customers to interact with an AI agent using natural language.
 
-## What's in the folder
+It supports order lookup, customer identity verification, policy-based query resolution, and automated support ticket creation.
 
-Every data file is a CSV: 9 in total. The company documents are Markdown files, because they are written documents meant to be read and searched, and the tools are one Python file.
+## ✨ Key Features
 
-| File | Contents | Used in |
-| --- | --- | --- |
-| `kb/*.md` | 21 company documents: policies, agent guides, help articles, FAQs (one in Hindi) and a marketing page | Steps 2 to 4 |
-| `data/products.csv` | 70 products with return category, price, seller and warranty | Steps 2 and 3 |
-| `data/customers.csv` | 300 fictional customers | Step 3, through the tools |
-| `data/orders.csv` | 1,000 orders, one row each: payment, delivery, returns, refunds and a timeline | Step 3 |
-| `data/order_items.csv` | What was bought in each order, one row per item, linked by `order_id` | Step 3 |
-| `data/pincodes.csv` | Where ZentroMart delivers, and where cash on delivery and Express are available | Steps 2 and 3 |
-| `data/holidays.csv` | The holidays that business-day counts skip | Steps 2 and 3 |
-| `data/support_logs.csv` | 244 past support chats and calls handled by human agents | Optional |
-| `practice/questions.csv` | 52 single questions with expected decisions, key facts, the document sections that answer them, and a speech-to-text version of each question | Steps 1, 2 and 4 |
-| `practice/conversations.csv` | 23 multi-turn support conversations (96 customer-message rows), one row per customer message, with the expected behaviour at every turn | Step 3 |
-| `tools/tools.py` | Two offline mock tools for identity-checked order lookup and ticket creation | Step 3 |
+- **Voice Interaction:** Enables voice-based customer conversations using speech recognition and speech synthesis.
+- **Speech-to-Text (STT):** Converts customer speech into text for processing.
+- **Text-to-Speech (TTS):** Generates spoken responses for conversational interactions.
+- **Order Lookup:** Retrieves customer order information using order IDs.
+- **Customer Verification:** Verifies customers using registered phone number digits or delivery pincode.
+- **RAG-Based Knowledge Retrieval:** Retrieves relevant information from company policy documents to answer customer queries.
+- **Policy-Based Assistance:** Supports cancellation and refund-related queries using a knowledge base.
+- **Automated Ticket Creation:** Generates support tickets with customer details, order information, issue descriptions, priority, and status.
+- **Structured Data Processing:** Works with e-commerce datasets containing customer, product, order, and support information.
 
-Field-by-field descriptions are in `DATA_DICTIONARY.md`.
+## 🛠️ Tech Stack
 
-## Working with the CSV files
+| Category | Technologies |
+|---|---|
+| Programming Language | Python |
+| Speech Recognition | Gnani AI (STT) |
+| Speech Synthesis | Gnani AI (TTS) |
+| AI Architecture | Retrieval-Augmented Generation (RAG) |
+| Data Processing | Pandas |
+| Knowledge Base | Markdown documents |
+| Data Storage | CSV files |
+| Development Environment | VS Code |
 
-- They open in Google Sheets or Excel, and in Python with `pandas.read_csv`. Use `dtype=str` so order IDs, pincodes and SKUs stay as text.
-- Some cells hold a short list. List items are separated by ` ; ` (space, semicolon, space).
-- In the `must_include` column, ` / ` separates alternatives: any one of them is enough.
-- Empty cells mean "not applicable", for example no return on that order.
+## 🏗️ System Architecture
 
-## The mock tools (identity-checked)
+The project follows a conversational customer support workflow:
 
-`tools/tools.py` runs locally and reads the CSV files in `data/`. No real accounts or personal information are needed. **Order details are withheld until verification succeeds.** The tool cannot securely authenticate real customers: it only simulates the capstone's identity-checking flow, with synthetic data.
+1. Customer initiates a voice interaction.
+2. Speech-to-Text converts the customer's voice into text.
+3. The agent identifies the customer's intent.
+4. For order-related queries, the system retrieves order information and performs customer verification.
+5. For policy-related queries, the RAG pipeline retrieves relevant information from the knowledge base.
+6. The agent generates an appropriate response.
+7. Text-to-Speech converts the response into audio.
+8. If further assistance is required, the system can create a support ticket.
 
-```python
-from tools import lookup_order, create_ticket
-
-pending = lookup_order("8978 2837")
-# -> {"verification_required": True, ...}; no private order details
-
-# Ask the caller for the last four digits of their registered phone
-# OR their delivery pincode. Never say the expected value aloud.
-order = lookup_order("8978 2837", verification_value="4533")
-assert order["found"] and order["verified"]
-# Only NOW use order["status"], order["items"], and order["total_inr"].
-
-ticket = create_ticket(
-    summary="Verified caller reports a damaged TV on order 89782837; "
-            "human review is required under the damage policy.",
-    order_id="89782837", reason="high_value_damage",
-)
-```
-
-- `lookup_order(order_id)` returns a verification prompt only. It does **not** return order status, items, pincode, phone details, amount, or customer information.
-- `lookup_order(order_id, verification_value=...)` checks a **4-digit registered phone suffix** or **6-digit delivery pincode**, returning order details only on a match. Failed and unknown lookups do not disclose private data.
-- Ask for only one verification value at a time, allow at most one retry, and do not share order details if both attempts fail. This is a rule for your conversation agent; it does not impose a persistent rate limit inside the mock tool.
-- Keep verified order state in the current conversation only. Do not expose or repeat verification secrets in your response, logs, or handover summary.
-- `create_ticket` records a handover in `tools/tickets_created.csv` and returns a ticket ID. Only say a ticket was created if the tool returned `created=True`. This file is generated at runtime and is not supplied in the ZIP.
-- Practice conversations specify an unverified lookup when an order ID first appears and a verification lookup when the caller provides the phone suffix/pincode. See `practice/conversations.csv`.
-
-## Things that make this realistic
-
-Real support data is messy, and so is this. Build for it:
-
-- **Documents disagree.** Policies, help articles, FAQs and a marketing page sometimes say different things. `kb/00_about_this_knowledge_base.md` says which one wins.
-- **Policies change over time.** Every document has a `status` and an `effective_from` date in its header. Some answers depend on when an order was placed or delivered.
-- **Customers don't use the documents' words.** People write "send it back" and "nobody came to collect it", while the documents say "reverse pickup". Keyword search alone will miss a lot.
-- **Some answers need two sources.** A policy plus a catalog row, or a policy plus an order record.
-- **Some questions have no answer** in the documents. The right reply says so and offers a human colleague.
-- **Customers write in Hindi or Hinglish**, and a few in other Indian languages, while most documents are in English.
-- **Timelines use business days**: Monday to Saturday, skipping the holidays in `data/holidays.csv`.
-- **Verify before you share.** The agent guide `agent_identity_verification.md` explains how.
-- **The support logs are not a source of truth.** They were written by human agents, and a few contain mistakes. Use them to learn how customers talk; answer from the documents.
-
-## Section IDs
-
-Every section heading carries an ID in square brackets, such as `## [RET-2] Return windows by category`. Keep this ID with each chunk you index, and report the IDs your agent used. That's how retrieval is scored, so you're free to chunk however you like.
-
-## ZIP schema — folder structure, table keys and usage
-
-The archive extracts directly into the following files and folders (no duplicate PDF or hidden macOS files):
+## 📂 Project Structure
 
 ```text
-Capstone_Project_Dataset_FTTT_2026/
-├── README.md                # Read first; project rules and usage
-├── DATA_DICTIONARY.md       # Every CSV field, type and meaning
-├── ZIP_SCHEMA.md            # Structure and relational schema overview
-├── CHANGELOG.md             # Changes from the supplied draft archive
-├── validate_dataset.py     # Offline, standard-library validation
-├── kb/                     # 21 Markdown knowledge documents
-│   ├── 00_about_this_knowledge_base.md
-│   ├── agent_*.md           # Verification, conversation, escalation
-│   ├── pol_*.md             # Current + superseded policies
-│   ├── help_*.md, faq_*.md, mkt_*.md
-├── data/                   # 7 CSV data tables
-│   ├── customers.csv        # 300   PK: customer_id
-│   ├── orders.csv           # 1,000 PK: order_id; FK: customer_id
-│   ├── order_items.csv      # 1,783 PK: (order_id, line_no); FK: sku
-│   ├── products.csv         # 70    PK: sku
-│   ├── pincodes.csv         # 36    PK: pincode
-│   ├── holidays.csv         # 4     PK: date
-│   └── support_logs.csv     # 244   PK: log_id; references order/customer
-├── practice/               # Text-only practice; no supplied audio
-│   ├── questions.csv        # 52 individual questions
-│   └── conversations.csv    # 96 turns across 23 conversations
-└── tools/
-    ├── __init__.py
-    └── tools.py             # lookup_order and create_ticket
+ZentroMart/
+│
+├── dataset/
+│   ├── customers.csv
+│   ├── orders.csv
+│   ├── order_items.csv
+│   ├── products.csv
+│   ├── support_logs.csv
+│   ├── holidays.csv
+│   └── pincodes.csv
+│
+├── knowledge_base/
+│   ├── pol_cancellations.md
+│   └── pol_refunds.md
+│
+├── voice_agent.py
+├── agent.py
+├── llm_agent.py
+├── order_lookup.py
+├── validate_dataset.py
+├── explore_data.py
+│
+├── created_tickets.csv
+├── requirements.txt
+└── README.md
 ```
 
-**Relational joins:** `customers.customer_id → orders.customer_id`, `orders.order_id → order_items.order_id`, `order_items.sku → products.sku`, and `orders.delivery_pincode → pincodes.pincode`. Customer pincodes also reference `pincodes.pincode`. The composite key for each order item is `(order_id, line_no)`. Join the logs by `order_id` and `customer_id` for optional analysis; do not treat them as policy authority.
+*Note: Update this structure to match the final files and folders in your repository.*
 
-**How to use:** Index `kb/*.md` for retrieval, retaining `[SECTION-ID]`, `status`, and `effective_from`. Use `data/*.csv` for factual lookups, `tools/` for simulated verified orders and escalations, and `practice/*.csv` for evaluation. Interpret time-dependent scenarios using **20 October 2026**, the fixed dataset reference date; exclude Sundays and listed holidays from business-day calculations. Run `python validate_dataset.py` from the extracted folder before starting.
+## ⚙️ Installation and Setup
 
-See `ZIP_SCHEMA.md` for a concise table of join keys and `DATA_DICTIONARY.md` for every field.
+### 1. Clone the repository
+
+```bash
+git clone YOUR_REPOSITORY_URL
+cd ZentroMart
+```
+
+### 2. Create a virtual environment
+
+```bash
+python -m venv .venv
+```
+
+Activate it on Windows:
+
+```bash
+.venv\Scripts\activate
+```
+
+### 3. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Configure API credentials
+
+Configure your Gnani AI API key using environment variables.
+
+```env
+GNANI_API_KEY=your_api_key
+```
+
+Never commit API keys or other sensitive credentials to GitHub.
+
+### 5. Run the application
+
+Run the appropriate entry-point script after configuring the required API credentials and dependencies.
+
+```bash
+python voice_agent.py
+```
+
+*The entry point and command should be verified against the final application workflow.*
+
+## 📊 Dataset
+
+The project uses structured e-commerce datasets containing:
+
+- Customer information
+- Order details
+- Product information
+- Order item records
+- Customer support logs
+- Delivery pincode information
+- Holiday information
+
+The dataset is used to support order retrieval, customer verification, and customer support operations.
+
+## 🧠 Knowledge Base and RAG
+
+The system uses a Retrieval-Augmented Generation architecture to provide context-aware responses.
+
+The knowledge base currently includes:
+
+- `pol_cancellations.md` – Cancellation-related policies.
+- `pol_refunds.md` – Refund-related policies.
+
+The RAG pipeline processes policy documents into searchable chunks and retrieves relevant information to support customer queries.
+
+## 🎯 Project Objectives
+
+- Automate repetitive e-commerce customer support operations.
+- Reduce manual effort in order tracking and query resolution.
+- Improve accessibility through voice-based interactions.
+- Provide policy-grounded responses using document retrieval.
+- Streamline support ticket generation and issue management.
+
+## 🚀 Future Improvements
+
+- Develop a complete web-based customer support dashboard.
+- Integrate a persistent database for customers, orders, and support tickets.
+- Implement advanced intent classification.
+- Add multilingual voice support.
+- Integrate real-time order status updates.
+- Deploy the system using cloud infrastructure.
+- Add conversation history and analytics.
+
+## 👩‍💻 Author
+
+**Adwaitha**
+
+Ceramic Engineering Undergraduate | AI & Data Analytics Enthusiast
+
